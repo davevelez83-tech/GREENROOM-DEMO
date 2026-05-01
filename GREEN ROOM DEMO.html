@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>The Green Room — Tuesday Music Trivia</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;900&family=Bebas+Neue&family=Playfair+Display:ital,wght@1,700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #0a0a0a;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    font-family: 'Bebas Neue', sans-serif;
+  }
+
+  .post {
+    width: 1080px;
+    height: 1080px;
+    position: relative;
+    overflow: hidden;
+    background: #050505;
+    color: #f4d97a;
+  }
+
+  /* Stock image background — moody dark bar */
+  .bg-image {
+    position: absolute;
+    inset: 0;
+    background-image: url('https://images.unsplash.com/photo-1572116469696-31de0f17cc34?w=1200&q=80&auto=format&fit=crop');
+    background-size: cover;
+    background-position: center;
+    filter: grayscale(40%) brightness(0.55) contrast(1.1);
+    z-index: 0;
+  }
+  .bg-overlay {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse at center, rgba(10, 8, 4, 0.65) 0%, rgba(0, 0, 0, 0.92) 70%),
+      linear-gradient(180deg, rgba(0,0,0,0.7) 0%, rgba(20,14,4,0.5) 50%, rgba(0,0,0,0.85) 100%);
+    z-index: 1;
+  }
+
+  /* Subtle gold particle glow */
+  .glow {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(circle at 15% 20%, rgba(212, 175, 55, 0.18) 0%, transparent 25%),
+      radial-gradient(circle at 85% 80%, rgba(212, 175, 55, 0.14) 0%, transparent 28%),
+      radial-gradient(circle at 50% 50%, rgba(244, 217, 122, 0.06) 0%, transparent 50%);
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  /* Decorative side images — microphone left, vinyl right */
+  .deco {
+    position: absolute;
+    z-index: 1;
+    opacity: 0.28;
+    filter: sepia(0.6) hue-rotate(-15deg) saturate(0.8) brightness(0.9);
+  }
+  .deco.mic {
+    width: 280px;
+    height: 280px;
+    left: -40px;
+    top: 380px;
+    background-image: url('https://images.unsplash.com/photo-1567596388756-f6d710c8fd09?w=600&q=80&auto=format&fit=crop');
+    background-size: cover;
+    background-position: center;
+    border-radius: 50%;
+    mask-image: radial-gradient(circle, black 50%, transparent 75%);
+    -webkit-mask-image: radial-gradient(circle, black 50%, transparent 75%);
+  }
+  .deco.vinyl {
+    width: 280px;
+    height: 280px;
+    right: -40px;
+    top: 380px;
+    background-image: url('https://images.unsplash.com/photo-1470225620780-dba8ba36b745?w=600&q=80&auto=format&fit=crop');
+    background-size: cover;
+    background-position: center;
+    border-radius: 50%;
+    mask-image: radial-gradient(circle, black 50%, transparent 75%);
+    -webkit-mask-image: radial-gradient(circle, black 50%, transparent 75%);
+  }
+
+  /* Gold border frame */
+  .frame {
+    position: absolute;
+    inset: 40px;
+    border: 2px solid #d4af37;
+    box-shadow:
+      inset 0 0 80px rgba(212, 175, 55, 0.18),
+      0 0 40px rgba(212, 175, 55, 0.2);
+    z-index: 2;
+    pointer-events: none;
+  }
+  .frame::before, .frame::after {
+    content: '';
+    position: absolute;
+    background: #d4af37;
+  }
+  .frame::before {
+    top: -1px; left: 50%; transform: translateX(-50%);
+    width: 60%; height: 1px;
+    box-shadow: 0 0 12px #d4af37;
+  }
+  .frame::after {
+    bottom: -1px; left: 50%; transform: translateX(-50%);
+    width: 60%; height: 1px;
+    box-shadow: 0 0 12px #d4af37;
+  }
+
+  /* Corner ornaments */
+  .corner {
+    position: absolute;
+    width: 40px;
+    height: 40px;
+    border: 2px solid #d4af37;
+    z-index: 2;
+  }
+  .corner.tl { top: 60px; left: 60px; border-right: none; border-bottom: none; }
+  .corner.tr { top: 60px; right: 60px; border-left: none; border-bottom: none; }
+  .corner.bl { bottom: 60px; left: 60px; border-right: none; border-top: none; }
+  .corner.br { bottom: 60px; right: 60px; border-left: none; border-top: none; }
+
+  .content {
+    position: relative;
+    z-index: 3;
+    padding: 100px 90px;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    text-align: center;
+  }
+
+  .header { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+
+  .eyebrow {
+    font-family: 'Cinzel', serif;
+    font-size: 22px;
+    letter-spacing: 12px;
+    color: #d4af37;
+    font-weight: 600;
+    text-transform: uppercase;
+  }
+
+  .divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 280px;
+    margin: 8px 0;
+  }
+  .divider .line {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, #d4af37, transparent);
+  }
+  .divider .diamond {
+    width: 8px; height: 8px;
+    background: #d4af37;
+    transform: rotate(45deg);
+    margin: 0 12px;
+    box-shadow: 0 0 8px #d4af37;
+  }
+
+  .venue {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-weight: 700;
+    font-size: 84px;
+    color: #f4d97a;
+    line-height: 1;
+    text-shadow:
+      0 0 20px rgba(212, 175, 55, 0.4),
+      0 2px 0 #1a1208;
+    letter-spacing: -1px;
+  }
+  .venue .the {
+    display: block;
+    font-size: 36px;
+    color: #d4af37;
+    letter-spacing: 8px;
+    font-style: normal;
+    font-family: 'Cinzel', serif;
+    font-weight: 600;
+    margin-bottom: -4px;
+  }
+
+  .center {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+  }
+
+  .day-badge {
+    background: linear-gradient(180deg, rgba(28,20,8,0.9) 0%, rgba(10,8,5,0.9) 100%);
+    border: 1px solid #d4af37;
+    padding: 12px 40px;
+    color: #d4af37;
+    font-family: 'Cinzel', serif;
+    font-size: 24px;
+    letter-spacing: 8px;
+    font-weight: 600;
+    box-shadow: 0 0 20px rgba(212, 175, 55, 0.25);
+    backdrop-filter: blur(2px);
+  }
+
+  .title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 180px;
+    line-height: 0.85;
+    letter-spacing: 4px;
+    background: linear-gradient(180deg, #f9e9a4 0%, #d4af37 50%, #8b6f1f 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 4px 12px rgba(0,0,0,0.8)) drop-shadow(0 0 25px rgba(212,175,55,0.25));
+  }
+  .title .small {
+    display: block;
+    font-size: 110px;
+    margin-top: -10px;
+  }
+
+  .subtitle {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 26px;
+    color: #d6c186;
+    margin-top: 4px;
+    max-width: 700px;
+    text-shadow: 0 2px 8px rgba(0,0,0,0.9);
+  }
+
+  .info-row {
+    display: flex;
+    justify-content: center;
+    align-items: stretch;
+    gap: 0;
+    margin-top: 16px;
+    width: 100%;
+    background: rgba(8, 6, 3, 0.55);
+    border-top: 1px solid rgba(212, 175, 55, 0.35);
+    border-bottom: 1px solid rgba(212, 175, 55, 0.35);
+    backdrop-filter: blur(3px);
+  }
+  .info-block {
+    flex: 1;
+    padding: 18px 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+  }
+  .info-block + .info-block {
+    border-left: 1px solid rgba(212, 175, 55, 0.35);
+  }
+  .info-label {
+    font-family: 'Cinzel', serif;
+    font-size: 13px;
+    letter-spacing: 4px;
+    color: #b8923a;
+    text-transform: uppercase;
+  }
+  .info-value {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 38px;
+    color: #f4d97a;
+    letter-spacing: 2px;
+    line-height: 1;
+  }
+  .info-value.small {
+    font-size: 22px;
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-weight: 700;
+  }
+
+  .footer {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+  }
+  .tagline {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 24px;
+    color: #d6c186;
+    max-width: 760px;
+    line-height: 1.3;
+    text-shadow: 0 2px 8px rgba(0,0,0,0.9);
+  }
+  .tagline .accent { color: #f4d97a; font-weight: 700; }
+  .stamp {
+    font-family: 'Cinzel', serif;
+    font-size: 14px;
+    letter-spacing: 6px;
+    color: #8b6f1f;
+    text-transform: uppercase;
+  }
+</style>
+</head>
+<body>
+  <div class="post">
+    <!-- Stock image background -->
+    <div class="bg-image"></div>
+    <div class="bg-overlay"></div>
+    <div class="glow"></div>
+
+    <!-- Decorative stock images -->
+    <div class="deco mic"></div>
+    <div class="deco vinyl"></div>
+
+    <div class="frame"></div>
+    <div class="corner tl"></div>
+    <div class="corner tr"></div>
+    <div class="corner bl"></div>
+    <div class="corner br"></div>
+
+    <div class="content">
+      <div class="header">
+        <div class="eyebrow">Presents</div>
+        <div class="divider">
+          <span class="line"></span>
+          <span class="diamond"></span>
+          <span class="line"></span>
+        </div>
+        <div class="venue">
+          <span class="the">THE</span>
+          Green Room
+        </div>
+      </div>
+
+      <div class="center">
+        <div class="day-badge">TUESDAYS</div>
+        <div class="title">
+          MUSIC
+          <span class="small">TRIVIA NIGHT</span>
+        </div>
+        <div class="subtitle">
+          Bring the brains. We'll bring the booze. <br>
+          Lose gracefully — or don't, we don't care.
+        </div>
+      </div>
+
+      <div class="info-row">
+        <div class="info-block">
+          <div class="info-label">Doors</div>
+          <div class="info-value">8:00 PM</div>
+        </div>
+        <div class="info-block">
+          <div class="info-label">Hosted By</div>
+          <div class="info-value small">DJ Big Willy Dong</div>
+        </div>
+        <div class="info-block">
+          <div class="info-label">Top Prize</div>
+          <div class="info-value small">Winner's Bar Tab<br>+ Bragging Rights</div>
+        </div>
+      </div>
+
+      <div class="footer">
+        <div class="divider">
+          <span class="line"></span>
+          <span class="diamond"></span>
+          <span class="line"></span>
+        </div>
+        <div class="tagline">
+          <span class="accent">$5</span> well drinks &nbsp;·&nbsp; <span class="accent">$4</span> domestics<br>
+          <span style="font-size:18px; letter-spacing:3px; font-style:normal; font-family:'Cinzel',serif; color:#b8923a;">ALL NIGHT LONG</span>
+        </div>
+        <div class="stamp">The Green Room · Est. Vegas</div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
