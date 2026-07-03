@@ -42,9 +42,22 @@ dialog::backdrop{background:#000a;}
 .dlgh{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;}
 .dlgh b{font-size:15px;}
 textarea{width:100%;height:44vh;background:#0f1216;color:var(--text);border:none;padding:14px;font-family:ui-monospace,Menlo,monospace;font-size:13px;line-height:1.5;resize:none;}
-.dlgf{padding:12px 16px;display:flex;gap:10px;border-top:1px solid var(--line);}
+#outView{max-height:52vh;overflow:auto;background:#fff;margin:0;padding:14px;}
+#outView table{width:100%;}
+.dlgf{padding:12px 16px;display:flex;gap:8px;border-top:1px solid var(--line);}
+.dlgf .act{flex:1;padding:13px 8px;font-size:14px;}
 .x{background:none;border:none;color:var(--muted);font-size:22px;cursor:pointer;}
 .hidden{display:none!important;}
+#customWrap{max-width:720px;margin:0 auto;padding:0 12px;}
+.custom-hint{font-size:12px;color:var(--muted);margin:0 4px 10px;}
+.crow{display:flex;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px;align-items:center;}
+.crow input{background:#0f1216;border:1px solid var(--line);color:var(--text);padding:9px 10px;border-radius:8px;font-size:14px;}
+.crow .c-name{flex:1;min-width:0;}
+.crow .c-size{width:70px;}
+.crow .c-qty{width:52px;text-align:center;}
+.crow .c-del{flex:0 0 auto;background:none;border:none;color:var(--muted);font-size:20px;cursor:pointer;padding:0 4px;}
+.addbtn{width:100%;background:var(--card);border:1px dashed var(--line);color:var(--accent2);padding:12px;border-radius:12px;font-size:14px;font-weight:600;cursor:pointer;margin-bottom:8px;}
+.addbtn:active{background:#20242c;}
 </style>
 </head>
 <body>
@@ -57,6 +70,14 @@ textarea{width:100%;height:44vh;background:#0f1216;color:var(--text);border:none
   </div>
 </header>
 <main id="list"></main>
+<div id="customWrap">
+  <div class="cat">
+    <h2>Other / Not Listed</h2>
+    <div class="custom-hint">Type in anything that isn't on the list above — a new product, a sub, whatever's missing.</div>
+    <div id="customRows"></div>
+    <button id="addCustom" class="addbtn">+ Add another item</button>
+  </div>
+</div>
 <footer>
   <button class="act clear" id="clearBtn">Clear</button>
   <button class="act copy" id="copyBtn">Copy Order</button>
@@ -65,10 +86,12 @@ textarea{width:100%;height:44vh;background:#0f1216;color:var(--text);border:none
 
 <dialog id="dlg">
   <div class="dlgh"><b>Order Summary</b><button class="x" id="dlgX">&times;</button></div>
-  <textarea id="out" readonly></textarea>
+  <div id="outView"></div>
+  <textarea id="out" readonly style="display:none"></textarea>
   <div class="dlgf">
-    <button class="act clear" id="dlgClose" style="flex:1">Close</button>
-    <button class="act copy" id="dlgCopy" style="flex:1">Copy Again</button>
+    <button class="act clear" id="dlgClose">Close</button>
+    <button class="act clear" id="dlgCopyText">Copy for Text</button>
+    <button class="act copy" id="dlgCopy">Copy for Email</button>
   </div>
 </dialog>
 
@@ -110,9 +133,32 @@ list.addEventListener('click',e=>{
 list.addEventListener('input',e=>{if(e.target.classList.contains('qty')){const row=e.target.closest('.row');if(!row.classList.contains('on'))toggle(row,true);}});
 
 function updateCount(){
-  const n=Object.values(state).filter(Boolean).length;
+  const n=Object.values(state).filter(Boolean).length+getCustom().length;
   document.getElementById('count').textContent=n+(n===1?' item':' items');
 }
+
+// ---- custom / not-listed items ----
+const customRows=document.getElementById('customRows');
+function addCustomRow(){
+  const row=document.createElement('div');row.className='crow';
+  row.innerHTML=
+    '<input class="c-name" placeholder="Item name" autocomplete="off">'+
+    '<input class="c-size" placeholder="Size" autocomplete="off">'+
+    '<input class="c-qty" type="number" min="0" inputmode="numeric" placeholder="Qty">'+
+    '<button class="c-del" title="Remove">&times;</button>';
+  row.querySelector('.c-del').addEventListener('click',()=>{row.remove();updateCount();});
+  row.addEventListener('input',updateCount);
+  customRows.appendChild(row);
+  row.querySelector('.c-name').focus();
+}
+function getCustom(){
+  return [...customRows.querySelectorAll('.crow')].map(r=>({
+    name:r.querySelector('.c-name').value.trim(),
+    size:r.querySelector('.c-size').value.trim(),
+    qty:r.querySelector('.c-qty').value.trim()
+  })).filter(c=>c.name);
+}
+document.getElementById('addCustom').addEventListener('click',addCustomRow);
 // search
 document.getElementById('search').addEventListener('input',e=>{
   const q=e.target.value.toLowerCase().trim();
@@ -120,46 +166,97 @@ document.getElementById('search').addEventListener('input',e=>{
   document.querySelectorAll('.cat').forEach(c=>{const any=[...c.querySelectorAll('.row')].some(r=>!r.classList.contains('hidden'));c.classList.toggle('hidden',!any);});
 });
 
-function buildSummary(){
-  const today=new Date().toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric',year:'numeric'});
-  let lines=['CANE & BARREL — WEEKLY BAR ORDER','Date: '+today,''];
-  let total=0;
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+
+// gather every selected + custom item as a flat list, sorted by vendor
+function collectRows(){
+  const rows=[];
   order.forEach(cat=>{
-    const picks=groups[cat].filter(it=>state[it._id]);
-    if(!picks.length)return;
-    lines.push(cat.toUpperCase());
-    picks.forEach(it=>{
-      const row=document.querySelector('.row[data-id="'+it._id+'"]');
-      const q=row.querySelector('.qty').value||it.par;
-      total++;
-      lines.push('  • '+it.item+' ('+(it.size||'')+') — '+q+'  ['+(it.vendor||'')+']');
+    groups[cat].filter(it=>state[it._id]).forEach(it=>{
+      const el=document.querySelector('.row[data-id="'+it._id+'"]');
+      rows.push({vendor:it.vendor||'—',item:it.item,size:it.size||'',qty:(el.querySelector('.qty').value||it.par),cat:cat});
     });
-    lines.push('');
   });
-  if(total===0)return null;
-  lines.splice(3,0,'Total items: '+total,'');
+  getCustom().forEach(c=>rows.push({vendor:'OTHER / NOT LISTED',item:c.name,size:c.size,qty:(c.qty||'?'),cat:'Other'}));
+  rows.sort((a,b)=>{
+    if(a.vendor==='OTHER / NOT LISTED')return 1;
+    if(b.vendor==='OTHER / NOT LISTED')return -1;
+    return a.vendor.localeCompare(b.vendor)||a.cat.localeCompare(b.cat)||a.item.localeCompare(b.item);
+  });
+  return rows;
+}
+
+const dateStr=()=>new Date().toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric',year:'numeric'});
+
+// HTML table (for pasting into email) — grouped by vendor
+function buildHTML(rows){
+  let h='<div style="font-family:Arial,Helvetica,sans-serif;color:#111;">';
+  h+='<p style="margin:0 0 2px;font-size:16px;font-weight:bold;">Cane &amp; Barrel — Weekly Bar Order</p>';
+  h+='<p style="margin:0 0 10px;font-size:12px;color:#555;">'+dateStr()+' &nbsp;·&nbsp; '+rows.length+' item'+(rows.length===1?'':'s')+'</p>';
+  let vendor=null;
+  h+='<table cellspacing="0" cellpadding="6" style="border-collapse:collapse;font-size:13px;">';
+  rows.forEach(r=>{
+    if(r.vendor!==vendor){
+      vendor=r.vendor;
+      h+='<tr><td colspan="3" style="background:#c9962b;color:#111;font-weight:bold;padding:6px 8px;border:1px solid #b08425;">'+esc(vendor)+'</td></tr>';
+      h+='<tr style="background:#f0f0f0;"><td style="border:1px solid #ccc;font-weight:bold;">Qty</td><td style="border:1px solid #ccc;font-weight:bold;">Item</td><td style="border:1px solid #ccc;font-weight:bold;">Size</td></tr>';
+    }
+    h+='<tr><td style="border:1px solid #ccc;text-align:center;font-weight:bold;">'+esc(r.qty)+'</td><td style="border:1px solid #ccc;">'+esc(r.item)+'</td><td style="border:1px solid #ccc;color:#555;">'+esc(r.size)+'</td></tr>';
+  });
+  h+='</table></div>';
+  return h;
+}
+
+// plain-text version (for pasting into a text message) — grouped by vendor
+function buildPlain(rows){
+  const lines=['CANE & BARREL — WEEKLY BAR ORDER',dateStr(),rows.length+' item'+(rows.length===1?'':'s'),''];
+  let vendor=null;
+  rows.forEach(r=>{
+    if(r.vendor!==vendor){vendor=r.vendor;lines.push('— '+vendor.toUpperCase()+' —');}
+    const q=String(r.qty).padStart(3,' ');
+    lines.push(q+'  '+r.item+(r.size?' ('+r.size+')':''));
+  });
   return lines.join('\n');
 }
 
-function showToast(){const t=document.getElementById('toast');t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1800);}
-async function copyText(txt){
-  try{await navigator.clipboard.writeText(txt);showToast();}
-  catch(e){const ta=document.getElementById('out');ta.select();document.execCommand('copy');showToast();}
+function showToast(msg){const t=document.getElementById('toast');if(msg)t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1800);}
+
+// write BOTH rich (table) and plain text to the clipboard
+async function copyBoth(html,plain){
+  try{
+    const item=new ClipboardItem({
+      'text/html':new Blob([html],{type:'text/html'}),
+      'text/plain':new Blob([plain],{type:'text/plain'})
+    });
+    await navigator.clipboard.write([item]);
+    showToast('Copied ✓');
+  }catch(e){
+    try{await navigator.clipboard.writeText(plain);showToast('Copied ✓');}
+    catch(e2){const ta=document.getElementById('out');ta.select();document.execCommand('copy');showToast('Copied ✓');}
+  }
 }
+
 const dlg=document.getElementById('dlg');
+let lastHTML='',lastPlain='';
 document.getElementById('copyBtn').addEventListener('click',()=>{
-  const s=buildSummary();
-  if(!s){alert('Nothing checked yet. Tap items that are running low first.');return;}
-  document.getElementById('out').value=s;
-  copyText(s);
+  const rows=collectRows();
+  if(!rows.length){alert('Nothing checked yet. Tap items that are running low first.');return;}
+  lastHTML=buildHTML(rows);lastPlain=buildPlain(rows);
+  document.getElementById('outView').innerHTML=lastHTML;
+  document.getElementById('out').value=lastPlain;
+  copyBoth(lastHTML,lastPlain);
   dlg.showModal();
 });
-document.getElementById('dlgCopy').addEventListener('click',()=>copyText(document.getElementById('out').value));
+document.getElementById('dlgCopy').addEventListener('click',()=>copyBoth(lastHTML,lastPlain));
+document.getElementById('dlgCopyText').addEventListener('click',()=>{
+  navigator.clipboard.writeText(lastPlain).then(()=>showToast('Text copied ✓')).catch(()=>{const ta=document.getElementById('out');ta.style.display='block';ta.select();document.execCommand('copy');showToast('Text copied ✓');});
+});
 document.getElementById('dlgClose').addEventListener('click',()=>dlg.close());
 document.getElementById('dlgX').addEventListener('click',()=>dlg.close());
 document.getElementById('clearBtn').addEventListener('click',()=>{
   if(!confirm('Clear all checked items?'))return;
   document.querySelectorAll('.row.on').forEach(r=>toggle(r,false));
+  customRows.innerHTML='';updateCount();
 });
 updateCount();
 </script>
