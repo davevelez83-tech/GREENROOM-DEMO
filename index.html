@@ -2,384 +2,166 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>The Green Room — Tuesday Music Trivia</title>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;900&family=Bebas+Neue&family=Playfair+Display:ital,wght@1,700&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cane & Barrel — Weekly Bar Order</title>
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body {
-    background: #0a0a0a;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 100vh;
-    font-family: 'Bebas Neue', sans-serif;
-  }
-
-  .post {
-    width: 1080px;
-    height: 1080px;
-    position: relative;
-    overflow: hidden;
-    background: #050505;
-    color: #f4d97a;
-  }
-
-  /* Stock image background — moody dark bar */
-  .bg-image {
-    position: absolute;
-    inset: 0;
-    background-image: url('https://images.unsplash.com/photo-1572116469696-31de0f17cc34?w=1200&q=80&auto=format&fit=crop');
-    background-size: cover;
-    background-position: center;
-    filter: grayscale(40%) brightness(0.55) contrast(1.1);
-    z-index: 0;
-  }
-  .bg-overlay {
-    position: absolute;
-    inset: 0;
-    background:
-      radial-gradient(ellipse at center, rgba(10, 8, 4, 0.65) 0%, rgba(0, 0, 0, 0.92) 70%),
-      linear-gradient(180deg, rgba(0,0,0,0.7) 0%, rgba(20,14,4,0.5) 50%, rgba(0,0,0,0.85) 100%);
-    z-index: 1;
-  }
-
-  /* Subtle gold particle glow */
-  .glow {
-    position: absolute;
-    inset: 0;
-    background:
-      radial-gradient(circle at 15% 20%, rgba(212, 175, 55, 0.18) 0%, transparent 25%),
-      radial-gradient(circle at 85% 80%, rgba(212, 175, 55, 0.14) 0%, transparent 28%),
-      radial-gradient(circle at 50% 50%, rgba(244, 217, 122, 0.06) 0%, transparent 50%);
-    pointer-events: none;
-    z-index: 1;
-  }
-
-  /* Decorative side images — microphone left, vinyl right */
-  .deco {
-    position: absolute;
-    z-index: 1;
-    opacity: 0.28;
-    filter: sepia(0.6) hue-rotate(-15deg) saturate(0.8) brightness(0.9);
-  }
-  .deco.mic {
-    width: 280px;
-    height: 280px;
-    left: -40px;
-    top: 380px;
-    background-image: url('https://images.unsplash.com/photo-1567596388756-f6d710c8fd09?w=600&q=80&auto=format&fit=crop');
-    background-size: cover;
-    background-position: center;
-    border-radius: 50%;
-    mask-image: radial-gradient(circle, black 50%, transparent 75%);
-    -webkit-mask-image: radial-gradient(circle, black 50%, transparent 75%);
-  }
-  .deco.vinyl {
-    width: 280px;
-    height: 280px;
-    right: -40px;
-    top: 380px;
-    background-image: url('https://images.unsplash.com/photo-1470225620780-dba8ba36b745?w=600&q=80&auto=format&fit=crop');
-    background-size: cover;
-    background-position: center;
-    border-radius: 50%;
-    mask-image: radial-gradient(circle, black 50%, transparent 75%);
-    -webkit-mask-image: radial-gradient(circle, black 50%, transparent 75%);
-  }
-
-  /* Gold border frame */
-  .frame {
-    position: absolute;
-    inset: 40px;
-    border: 2px solid #d4af37;
-    box-shadow:
-      inset 0 0 80px rgba(212, 175, 55, 0.18),
-      0 0 40px rgba(212, 175, 55, 0.2);
-    z-index: 2;
-    pointer-events: none;
-  }
-  .frame::before, .frame::after {
-    content: '';
-    position: absolute;
-    background: #d4af37;
-  }
-  .frame::before {
-    top: -1px; left: 50%; transform: translateX(-50%);
-    width: 60%; height: 1px;
-    box-shadow: 0 0 12px #d4af37;
-  }
-  .frame::after {
-    bottom: -1px; left: 50%; transform: translateX(-50%);
-    width: 60%; height: 1px;
-    box-shadow: 0 0 12px #d4af37;
-  }
-
-  /* Corner ornaments */
-  .corner {
-    position: absolute;
-    width: 40px;
-    height: 40px;
-    border: 2px solid #d4af37;
-    z-index: 2;
-  }
-  .corner.tl { top: 60px; left: 60px; border-right: none; border-bottom: none; }
-  .corner.tr { top: 60px; right: 60px; border-left: none; border-bottom: none; }
-  .corner.bl { bottom: 60px; left: 60px; border-right: none; border-top: none; }
-  .corner.br { bottom: 60px; right: 60px; border-left: none; border-top: none; }
-
-  .content {
-    position: relative;
-    z-index: 3;
-    padding: 100px 90px;
-    height: 100%;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    text-align: center;
-  }
-
-  .header { display: flex; flex-direction: column; align-items: center; gap: 8px; }
-
-  .eyebrow {
-    font-family: 'Cinzel', serif;
-    font-size: 22px;
-    letter-spacing: 12px;
-    color: #d4af37;
-    font-weight: 600;
-    text-transform: uppercase;
-  }
-
-  .divider {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 280px;
-    margin: 8px 0;
-  }
-  .divider .line {
-    flex: 1;
-    height: 1px;
-    background: linear-gradient(90deg, transparent, #d4af37, transparent);
-  }
-  .divider .diamond {
-    width: 8px; height: 8px;
-    background: #d4af37;
-    transform: rotate(45deg);
-    margin: 0 12px;
-    box-shadow: 0 0 8px #d4af37;
-  }
-
-  .venue {
-    font-family: 'Playfair Display', serif;
-    font-style: italic;
-    font-weight: 700;
-    font-size: 84px;
-    color: #f4d97a;
-    line-height: 1;
-    text-shadow:
-      0 0 20px rgba(212, 175, 55, 0.4),
-      0 2px 0 #1a1208;
-    letter-spacing: -1px;
-  }
-  .venue .the {
-    display: block;
-    font-size: 36px;
-    color: #d4af37;
-    letter-spacing: 8px;
-    font-style: normal;
-    font-family: 'Cinzel', serif;
-    font-weight: 600;
-    margin-bottom: -4px;
-  }
-
-  .center {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 18px;
-  }
-
-  .day-badge {
-    background: linear-gradient(180deg, rgba(28,20,8,0.9) 0%, rgba(10,8,5,0.9) 100%);
-    border: 1px solid #d4af37;
-    padding: 12px 40px;
-    color: #d4af37;
-    font-family: 'Cinzel', serif;
-    font-size: 24px;
-    letter-spacing: 8px;
-    font-weight: 600;
-    box-shadow: 0 0 20px rgba(212, 175, 55, 0.25);
-    backdrop-filter: blur(2px);
-  }
-
-  .title {
-    font-family: 'Bebas Neue', sans-serif;
-    font-size: 180px;
-    line-height: 0.85;
-    letter-spacing: 4px;
-    background: linear-gradient(180deg, #f9e9a4 0%, #d4af37 50%, #8b6f1f 100%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
-    filter: drop-shadow(0 4px 12px rgba(0,0,0,0.8)) drop-shadow(0 0 25px rgba(212,175,55,0.25));
-  }
-  .title .small {
-    display: block;
-    font-size: 110px;
-    margin-top: -10px;
-  }
-
-  .subtitle {
-    font-family: 'Playfair Display', serif;
-    font-style: italic;
-    font-size: 26px;
-    color: #d6c186;
-    margin-top: 4px;
-    max-width: 700px;
-    text-shadow: 0 2px 8px rgba(0,0,0,0.9);
-  }
-
-  .info-row {
-    display: flex;
-    justify-content: center;
-    align-items: stretch;
-    gap: 0;
-    margin-top: 16px;
-    width: 100%;
-    background: rgba(8, 6, 3, 0.55);
-    border-top: 1px solid rgba(212, 175, 55, 0.35);
-    border-bottom: 1px solid rgba(212, 175, 55, 0.35);
-    backdrop-filter: blur(3px);
-  }
-  .info-block {
-    flex: 1;
-    padding: 18px 16px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 4px;
-  }
-  .info-block + .info-block {
-    border-left: 1px solid rgba(212, 175, 55, 0.35);
-  }
-  .info-label {
-    font-family: 'Cinzel', serif;
-    font-size: 13px;
-    letter-spacing: 4px;
-    color: #b8923a;
-    text-transform: uppercase;
-  }
-  .info-value {
-    font-family: 'Bebas Neue', sans-serif;
-    font-size: 38px;
-    color: #f4d97a;
-    letter-spacing: 2px;
-    line-height: 1;
-  }
-  .info-value.small {
-    font-size: 22px;
-    font-family: 'Playfair Display', serif;
-    font-style: italic;
-    font-weight: 700;
-  }
-
-  .footer {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 14px;
-  }
-  .tagline {
-    font-family: 'Playfair Display', serif;
-    font-style: italic;
-    font-size: 24px;
-    color: #d6c186;
-    max-width: 760px;
-    line-height: 1.3;
-    text-shadow: 0 2px 8px rgba(0,0,0,0.9);
-  }
-  .tagline .accent { color: #f4d97a; font-weight: 700; }
-  .stamp {
-    font-family: 'Cinzel', serif;
-    font-size: 14px;
-    letter-spacing: 6px;
-    color: #8b6f1f;
-    text-transform: uppercase;
-  }
+:root{--bg:#0f1216;--card:#1a1f27;--line:#2a313c;--accent:#c9962b;--accent2:#e0b04a;--text:#e8eaed;--muted:#9aa3af;--ok:#3fae6a;}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);padding-bottom:120px;}
+header{position:sticky;top:0;z-index:20;background:linear-gradient(180deg,#12161c,#12161cf5);border-bottom:1px solid var(--line);padding:14px 16px;backdrop-filter:blur(6px);}
+h1{margin:0;font-size:18px;letter-spacing:.3px;}
+h1 span{color:var(--accent2);}
+.sub{color:var(--muted);font-size:12px;margin-top:3px;}
+.controls{display:flex;gap:8px;margin-top:10px;}
+.search{flex:1;background:var(--card);border:1px solid var(--line);color:var(--text);padding:9px 12px;border-radius:10px;font-size:15px;}
+.count{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:13px;color:var(--accent2);white-space:nowrap;display:flex;align-items:center;font-weight:600;}
+main{max-width:720px;margin:0 auto;padding:8px 12px;}
+.cat{margin-top:18px;}
+.cat h2{font-size:13px;text-transform:uppercase;letter-spacing:1px;color:var(--accent);margin:0 0 8px 4px;border-bottom:1px solid var(--line);padding-bottom:6px;}
+.row{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 12px;margin-bottom:8px;transition:border-color .15s,background .15s;}
+.row.on{border-color:var(--accent);background:#20242c;}
+.cb{flex:0 0 auto;width:26px;height:26px;border-radius:7px;border:2px solid var(--line);background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:16px;color:#12161c;}
+.row.on .cb{background:var(--accent);border-color:var(--accent);}
+.info{flex:1;min-width:0;cursor:pointer;}
+.name{font-size:15px;font-weight:600;line-height:1.25;}
+.meta{font-size:12px;color:var(--muted);margin-top:2px;}
+.meta b{color:#c3ccd6;font-weight:600;}
+.qtywrap{flex:0 0 auto;display:flex;align-items:center;gap:5px;opacity:.35;transition:opacity .15s;}
+.row.on .qtywrap{opacity:1;}
+.qty{width:52px;background:#0f1216;border:1px solid var(--line);color:var(--text);text-align:center;padding:7px 4px;border-radius:8px;font-size:15px;}
+.qlbl{font-size:11px;color:var(--muted);}
+footer{position:fixed;bottom:0;left:0;right:0;background:linear-gradient(0deg,#0f1216,#0f1216f2);border-top:1px solid var(--line);padding:12px 16px;display:flex;gap:10px;max-width:720px;margin:0 auto;}
+button.act{flex:1;border:none;border-radius:12px;padding:14px;font-size:15px;font-weight:700;cursor:pointer;}
+.copy{background:var(--accent);color:#12161c;}
+.copy:active{background:var(--accent2);}
+.clear{background:var(--card);color:var(--muted);border:1px solid var(--line);flex:0 0 auto;padding:14px 18px;}
+.toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--ok);color:#fff;padding:12px 20px;border-radius:30px;font-weight:600;opacity:0;pointer-events:none;transition:.25s;z-index:50;box-shadow:0 6px 20px #0008;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+dialog{border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:14px;padding:0;width:92%;max-width:560px;}
+dialog::backdrop{background:#000a;}
+.dlgh{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;}
+.dlgh b{font-size:15px;}
+textarea{width:100%;height:44vh;background:#0f1216;color:var(--text);border:none;padding:14px;font-family:ui-monospace,Menlo,monospace;font-size:13px;line-height:1.5;resize:none;}
+.dlgf{padding:12px 16px;display:flex;gap:10px;border-top:1px solid var(--line);}
+.x{background:none;border:none;color:var(--muted);font-size:22px;cursor:pointer;}
+.hidden{display:none!important;}
 </style>
 </head>
 <body>
-  <div class="post">
-    <!-- Stock image background -->
-    <div class="bg-image"></div>
-    <div class="bg-overlay"></div>
-    <div class="glow"></div>
-
-    <!-- Decorative stock images -->
-    <div class="deco mic"></div>
-    <div class="deco vinyl"></div>
-
-    <div class="frame"></div>
-    <div class="corner tl"></div>
-    <div class="corner tr"></div>
-    <div class="corner bl"></div>
-    <div class="corner br"></div>
-
-    <div class="content">
-      <div class="header">
-        <div class="eyebrow">Presents</div>
-        <div class="divider">
-          <span class="line"></span>
-          <span class="diamond"></span>
-          <span class="line"></span>
-        </div>
-        <div class="venue">
-          <span class="the">THE</span>
-          Green Room
-        </div>
-      </div>
-
-      <div class="center">
-        <div class="day-badge">TUESDAYS</div>
-        <div class="title">
-          MUSIC
-          <span class="small">TRIVIA NIGHT</span>
-        </div>
-        <div class="subtitle">
-          Bring the brains. We'll bring the booze. <br>
-          Lose gracefully — or don't, we don't care.
-        </div>
-      </div>
-
-      <div class="info-row">
-        <div class="info-block">
-          <div class="info-label">Doors</div>
-          <div class="info-value">8:00 PM</div>
-        </div>
-        <div class="info-block">
-          <div class="info-label">Hosted By</div>
-          <div class="info-value small">DJ Big Willy Dong</div>
-        </div>
-        <div class="info-block">
-          <div class="info-label">Top Prize</div>
-          <div class="info-value small">Winner's Bar Tab<br>+ Bragging Rights</div>
-        </div>
-      </div>
-
-      <div class="footer">
-        <div class="divider">
-          <span class="line"></span>
-          <span class="diamond"></span>
-          <span class="line"></span>
-        </div>
-        <div class="tagline">
-          <span class="accent">$5</span> well drinks &nbsp;·&nbsp; <span class="accent">$4</span> domestics<br>
-          <span style="font-size:18px; letter-spacing:3px; font-style:normal; font-family:'Cinzel',serif; color:#b8923a;">ALL NIGHT LONG</span>
-        </div>
-        <div class="stamp">The Green Room · Est. Vegas</div>
-      </div>
-    </div>
+<header>
+  <h1>Cane <span>&</span> Barrel — Weekly Bar Order</h1>
+  <div class="sub">Check anything running low. Qty auto-fills to PAR — adjust if needed. Then tap Copy Order.</div>
+  <div class="controls">
+    <input class="search" id="search" placeholder="Search item or vendor…" autocomplete="off">
+    <div class="count" id="count">0 items</div>
   </div>
+</header>
+<main id="list"></main>
+<footer>
+  <button class="act clear" id="clearBtn">Clear</button>
+  <button class="act copy" id="copyBtn">Copy Order</button>
+</footer>
+<div class="toast" id="toast">Copied to clipboard ✓</div>
+
+<dialog id="dlg">
+  <div class="dlgh"><b>Order Summary</b><button class="x" id="dlgX">&times;</button></div>
+  <textarea id="out" readonly></textarea>
+  <div class="dlgf">
+    <button class="act clear" id="dlgClose" style="flex:1">Close</button>
+    <button class="act copy" id="dlgCopy" style="flex:1">Copy Again</button>
+  </div>
+</dialog>
+
+<script>
+const ITEMS = [{"cat": "Vodka", "item": "Titos Handmade Vodka", "size": "1L", "vendor": "Southern", "par": 23, "rop": 20}, {"cat": "Vodka", "item": "Grey Goose Vodka", "size": "1L", "vendor": "Southern", "par": 5, "rop": 4}, {"cat": "Vodka", "item": "360 Vodka Madagascar Vanilla", "size": "1L", "vendor": "RNDC", "par": 5, "rop": 4}, {"cat": "Vodka", "item": "Helix 7 Vodka", "size": "1L", "vendor": "RNDC", "par": 5, "rop": 4}, {"cat": "Vodka", "item": "Smirnoff Vodka Twist Of Vanilla", "size": "750mL", "vendor": "Southern", "par": 3, "rop": 3}, {"cat": "Vodka", "item": "Neft Blk Vodka 6Pk", "size": "750mL", "vendor": "RNDC", "par": 1, "rop": 1}, {"cat": "Vodka", "item": "Smirnoff Vodka Vanilla", "size": "1L", "vendor": "Southern", "par": 2, "rop": 2}, {"cat": "Vodka", "item": "Wheatley Vodka", "size": "1L", "vendor": "RNDC", "par": 1, "rop": 1}, {"cat": "Vodka", "item": "Ketel One Vodka", "size": "1L", "vendor": "Southern", "par": 1, "rop": 1}, {"cat": "Vodka", "item": "Helix 7 Vodka 12 Pack", "size": "750mL", "vendor": "RNDC", "par": 1, "rop": 1}, {"cat": "Gin", "item": "The Botanist Islay Dry Gin", "size": "1L", "vendor": "RNDC", "par": 3, "rop": 2}, {"cat": "Gin", "item": "Hendricks Gin", "size": "1L", "vendor": "Breakthru", "par": 3, "rop": 3}, {"cat": "Gin", "item": "Still G I N Dry Gin", "size": "1L", "vendor": "Southern", "par": 5, "rop": 5}, {"cat": "Gin", "item": "Bombay Sapphire Gin", "size": "750mL", "vendor": "Southern", "par": 1, "rop": 1}, {"cat": "Gin", "item": "The Botanist Islay Dry Gin", "size": "750mL", "vendor": "RNDC", "par": 1, "rop": 1}, {"cat": "Gin", "item": "Hendricks Gin", "size": "750mL", "vendor": "Breakthru", "par": 1, "rop": 1}, {"cat": "Gin", "item": "Empress 1908 Indigo Gin", "size": "750mL", "vendor": "RNDC", "par": 1, "rop": 1}, {"cat": "Rum", "item": "Havana Club Anejo Blanco Rum", "size": "750mL", "vendor": "Southern", "par": 8, "rop": 7}, {"cat": "Rum", "item": "Bounty White 12/ 40%", "size": "1L", "vendor": "Mavrick", "par": 8, "rop": 7}, {"cat": "Rum", "item": "Papas Pilar Blonde Rum", "size": "750mL", "vendor": "Southern", "par": 3, "rop": 2}, {"cat": "Rum", "item": "Havana Club Anejo Classico Rum", "size": "750mL", "vendor": "Southern", "par": 2, "rop": 2}, {"cat": "Rum", "item": "Mount Gay Extra Old Rum", "size": "750mL", "vendor": "RNDC", "par": 1, "rop": 1}, {"cat": "Rum", "item": "Bounty Dark 12/ 43% Abv", "size": "1L", "vendor": "Mavrick", "par": 2, "rop": 2}, {"cat": "Rum", "item": "Bacardi Superior Light", "size": "1L", "vendor": "Southern", "par": 2, "rop": 1}, {"cat": "Rum", "item": "Mount Gay Eclipse", "size": "1L", "vendor": "RNDC", "par": 1, "rop": 1}, {"cat": "Rum", "item": "Mount Gay Black Barrel Rum", "size": "750mL", "vendor": "RNDC", "par": 1, "rop": 1}, {"cat": "Rum", "item": "Captain Morgan 70 Proof Spiced Rum", "size": "1L", "vendor": "Southern", "par": 1, "rop": 1}, {"cat": "Rum", "item": "Rum Haven Coconut Rum Liqueur", "size": "1L", "vendor": "Johnson Brothers", "par": 1, "rop": 1}, {"cat": "Rum", "item": "Captain Morgan Spiced Rum", "size": "1L", "vendor": "Southern", "par": 4, "rop": 3}, {"cat": "Rum", "item": "Myers Original Rum", "size": "1L", "vendor": "Breakthru", "par": 1, "rop": 1}, {"cat": "Rum", "item": "Diplomatico Reserva Exclusiva", "size": "750mL", "vendor": "Breakthru", "par": 1, "rop": 1}, {"cat": "Tequila/Mezcal", "item": "Marcado 28 Blanco", "size": "750mL", "vendor": "Mexcorp", "par": 8, "rop": 7}, {"cat": "Tequila/Mezcal", "item": "Tequila Ocho Plata", "size": "750mL", "vendor": "Southern", "par": 7, "rop": 6}, {"cat": "Tequila/Mezcal", "item": "Mi Campo Tequila Blanco", "size": "1L", "vendor": "Southern", "par": 11, "rop": 9}, {"cat": "Tequila/Mezcal", "item": "Tequila Ocho Reposado", "size": "750mL", "vendor": "Southern", "par": 3, "rop": 3}, {"cat": "Tequila/Mezcal", "item": "Mijenta Tequila Blanco", "size": "750mL", "vendor": "Southern", "par": 4, "rop": 3}, {"cat": "Tequila/Mezcal", "item": "Siete Misterios Mezcal Doba Yej", "size": "750mL", "vendor": "Breakthru", "par": 4, "rop": 3}, {"cat": "Tequila/Mezcal", "item": "Lalo Tequila Blanco Box", "size": "750mL", "vendor": "Southern", "par": 2, "rop": 2}, {"cat": "Tequila/Mezcal", "item": "Flecha Azul Tequila Blanco", "size": "750mL", "vendor": "Breakthru", "par": 2, "rop": 2}, {"cat": "Tequila/Mezcal", "item": "Marcado 28 Reposado", "size": "750mL", "vendor": "Mexcorp", "par": 1, "rop": 1}, {"cat": "Tequila/Mezcal", "item": "Flecha Azul Tequila Anejo", "size": "750mL", "vendor": "Breakthru", "par": 1, "rop": 1}, {"cat": "Whiskey", "item": "Buffalo Trace Bourbon", "size": "1L", "vendor": "Breakthru", "par": 5, "rop": 4}, {"cat": "Whiskey", "item": "Woodford Reserve Bourbon", "size": "1L", "vendor": "Breakthru", "par": 3, "rop": 2}, {"cat": "Whiskey", "item": "Makers Mark Bourbon", "size": "1L", "vendor": "Southern", "par": 2, "rop": 2}, {"cat": "Whiskey", "item": "Angels Envy Port Barrel Finish Kentucky Bourbon Whiskey 750", "size": 75, "vendor": "Southern", "par": 2, "rop": 2}, {"cat": "Whiskey", "item": "Jameson Irish Whiskey", "size": "1L", "vendor": "Southern", "par": 1, "rop": 1}, {"cat": "Whiskey", "item": "Basil Haydens Bourbon", "size": "750mL", "vendor": "Southern", "par": 1, "rop": 1}, {"cat": "Whiskey", "item": "Crown Royal Canadian", "size": "1L", "vendor": "Southern", "par": 1, "rop": 1}, {"cat": "Whiskey", "item": "High West Distillery Double Rye Whiskey", "size": "750mL", "vendor": "Southern", "par": 2, "rop": 2}, {"cat": "Whiskey", "item": "Angels Envy Rye Whiskey", "size": "750mL", "vendor": "Southern", "par": 1, "rop": 1}, {"cat": "Whiskey", "item": "Knob Creek Bourbon", "size": "750mL", "vendor": "Southern", "par": 1, "rop": 1}, {"cat": "Whiskey", "item": "Makers Mark", "size": "1L", "vendor": "Southern", "par": 1, "rop": 1}, {"cat": "Whiskey", "item": "Jack Daniels Black", "size": "1L", "vendor": "Breakthru", "par": 1, "rop": 1}, {"cat": "Whiskey", "item": "The Macallan Scotch 12Yr", "size": "750mL", "vendor": "RNDC", "par": 1, "rop": 1}, {"cat": "Whiskey", "item": "Brothers Bond Brbn In Bond", "size": "750mL", "vendor": "RNDC", "par": 1, "rop": 1}, {"cat": "Whiskey", "item": "Buffalo Trace Bourbon", "size": "750mL", "vendor": "Breakthru", "par": 1, "rop": 1}, {"cat": "Whiskey", "item": "Whistlepig Rye Piggyback 6Yr 96.56", "size": "1L", "vendor": "Southern", "par": 1, "rop": 1}, {"cat": "Whiskey", "item": "High West American Prairie Bourbon", "size": "750mL", "vendor": "Southern", "par": 2, "rop": 2}, {"cat": "Whiskey", "item": "Knob Creek Bourbon X Rye", "size": "750mL", "vendor": "Southern", "par": 1, "rop": 1}, {"cat": "Whiskey", "item": "Knob Creek Rye Whiskey", "size": "750mL", "vendor": "Southern", "par": 1, "rop": 1}, {"cat": "Whiskey", "item": "E H Taylor Small Batch", "size": "750mL", "vendor": "Breakthru", "par": 1, "rop": 1}, {"cat": "Whiskey", "item": "Eagle Rare", "size": "750mL", "vendor": "Breakthru", "par": 1, "rop": 1}, {"cat": "Cognac/Brandy", "item": "Remy Martin Vsop", "size": "1L", "vendor": "RNDC", "par": 1, "rop": 1}, {"cat": "Liqueur/Vermouth/Bitters", "item": "St Germain Elderflower Liqueur", "size": "750mL", "vendor": "Southern", "par": 8, "rop": 7}, {"cat": "Liqueur/Vermouth/Bitters", "item": "Faretti Espresso Liq", "size": "750mL", "vendor": "Breakthru", "par": 12, "rop": 10}, {"cat": "Liqueur/Vermouth/Bitters", "item": "Pama Pomegranate Liqueur", "size": "1L", "vendor": "Southern", "par": 5, "rop": 5}, {"cat": "Liqueur/Vermouth/Bitters", "item": "Combier Liqueur D Orange", "size": "1L", "vendor": "Breakthru", "par": 4, "rop": 4}, {"cat": "Liqueur/Vermouth/Bitters", "item": "Aperol Aperitivo", "size": "1L", "vendor": "Southern", "par": 4, "rop": 4}, {"cat": "Liqueur/Vermouth/Bitters", "item": "Chinola Liq Pineapl 42", "size": "750mL", "vendor": "Breakthru", "par": 4, "rop": 3}, {"cat": "Liqueur/Vermouth/Bitters", "item": "Chinola Passion Fruit", "size": "750mL", "vendor": "Breakthru", "par": 4, "rop": 3}, {"cat": "Liqueur/Vermouth/Bitters", "item": "Chinola Liq Mango 42", "size": "750mL", "vendor": "Breakthru", "par": 4, "rop": 3}, {"cat": "Liqueur/Vermouth/Bitters", "item": "Toschi Fragoli Strwb Liq", "size": "750mL", "vendor": "Breakthru", "par": 2, "rop": 2}, {"cat": "Liqueur/Vermouth/Bitters", "item": "Amaro Montenegro", "size": "750mL", "vendor": "Johnson Brothers", "par": 3, "rop": 2}, {"cat": "Liqueur/Vermouth/Bitters", "item": "Le Mone Meyer Lemon Aperitif", "size": "750mL", "vendor": "Breakthru", "par": 3, "rop": 3}, {"cat": "Liqueur/Vermouth/Bitters", "item": "Fruitful Liqueurs Dragon Fruit", "size": "1L", "vendor": "Mavrick", "par": 3, "rop": 2}, {"cat": "Liqueur/Vermouth/Bitters", "item": "Baileys Irish Cream", "size": "1L", "vendor": "Southern", "par": 1, "rop": 1}, {"cat": "Liqueur/Vermouth/Bitters", "item": "Pernod Anise", "size": "750mL", "vendor": "Southern", "par": 1, "rop": 1}, {"cat": "Liqueur/Vermouth/Bitters", "item": "Dekuyper Triple Sec", "size": "1L", "vendor": "Southern", "par": 7, "rop": 6}, {"cat": "Liqueur/Vermouth/Bitters", "item": "Chinola Liqueur Pineapple", "size": "750mL", "vendor": "Breakthru", "par": 1, "rop": 1}, {"cat": "Liqueur/Vermouth/Bitters", "item": "Campari Aperitivo", "size": "1L", "vendor": "Southern", "par": 1, "rop": 1}, {"cat": "Liqueur/Vermouth/Bitters", "item": "Dark Door Ibisco Bitter Amaro 6 Pack", "size": "750mL", "vendor": "Greatbay", "par": 1, "rop": 1}, {"cat": "Liqueur/Vermouth/Bitters", "item": "Barrows Intense Ginger Liqueur", "size": "750mL", "vendor": "RNDC", "par": 1, "rop": 1}, {"cat": "Liqueur/Vermouth/Bitters", "item": "Fruitful Liqueurs Passion Fruit", "size": "1L", "vendor": "Mavrick", "par": 1, "rop": 1}, {"cat": "Liqueur/Vermouth/Bitters", "item": "Cynar Artichoke Aperitif", "size": "1L", "vendor": "Southern", "par": 1, "rop": 1}, {"cat": "Liqueur/Vermouth/Bitters", "item": "Thatchers Organic Blood Orng 6Pk", "size": "750mL", "vendor": "RNDC", "par": 1, "rop": 1}, {"cat": "Liqueur/Vermouth/Bitters", "item": "Thatchers Org Hibiscus Liq 6Pk", "size": "750mL", "vendor": "RNDC", "par": 1, "rop": 1}, {"cat": "Liqueur/Vermouth/Bitters", "item": "Osborne Pedro Ximenez Sherry", "size": "750mL", "vendor": "Southern", "par": 1, "rop": 1}, {"cat": "Liqueur/Vermouth/Bitters", "item": "Fernet Branca Liqueur", "size": "750mL", "vendor": "Reyes Bev", "par": 1, "rop": 1}, {"cat": "Liqueur/Vermouth/Bitters", "item": "Regans Orange Bitters", "size": "149mL", "vendor": "Breakthru", "par": 1, "rop": 1}, {"cat": "Liqueur/Vermouth/Bitters", "item": "Montenegro Amaro 6Pk", "size": "750mL", "vendor": "Johnson Brothers", "par": 1, "rop": 1}, {"cat": "Liqueur/Vermouth/Bitters", "item": "Fernet Branca Menta", "size": "750mL", "vendor": "Reyes Bev", "par": 1, "rop": 1}, {"cat": "Liqueur/Vermouth/Bitters", "item": "Borghetti Caffe Liqueur", "size": "750mL", "vendor": "Reyes Bev", "par": 1, "rop": 1}, {"cat": "Liqueur/Vermouth/Bitters", "item": "Angostura Aromatic Bitters", "size": "473mL", "vendor": "Southern", "par": 1, "rop": 1}, {"cat": "Liqueur/Vermouth/Bitters", "item": "Gionelli Triple Sec", "size": "1L", "vendor": "Johnson Brothers", "par": 1, "rop": 1}, {"cat": "Liqueur/Vermouth/Bitters", "item": "Chareau Aloe Vera Liqueur", "size": "750mL", "vendor": "Southern", "par": 1, "rop": 1}, {"cat": "Liqueur/Vermouth/Bitters", "item": "Carpano Antica Vermouth", "size": "1L", "vendor": "Reyes Bev", "par": 1, "rop": 1}, {"cat": "Liqueur/Vermouth/Bitters", "item": "Carpano Botanic Bitter 6Pk", "size": "1L", "vendor": "Reyes Bev", "par": 1, "rop": 1}, {"cat": "Wine", "item": "William Wycliff Champagne", "size": "750mL", "vendor": "Johnson Brothers", "par": 46, "rop": 38}, {"cat": "Wine", "item": "Hampton Water Rose Bubbly", "size": "750mL", "vendor": "Southern", "par": 19, "rop": 16}, {"cat": "Wine", "item": "Decoy Sauvignon Blanc", "size": "750mL", "vendor": "Southern", "par": 18, "rop": 15}, {"cat": "Wine", "item": "Mionetto Prosecco Brut", "size": "750mL", "vendor": "Southern", "par": 9, "rop": 8}, {"cat": "Wine", "item": "Grounded By Josh Phelps Ca Cabernet Sauvignon", "size": "750mL", "vendor": "Mavrick", "par": 13, "rop": 11}, {"cat": "Wine", "item": "Grounded By Josh Phelps Ca Sauvignon Blanc", "size": "750mL", "vendor": "Mavrick", "par": 15, "rop": 12}, {"cat": "Wine", "item": "Mionetto Avantgarde Prosecco Brut", "size": "750mL", "vendor": "Southern", "par": 15, "rop": 12}, {"cat": "Wine", "item": "The Seeker Pinot Noir", "size": "750mL", "vendor": "RNDC", "par": 8, "rop": 6}, {"cat": "Wine", "item": "Haras Pirque Galantas Cab Fr Gr 18", "size": "750mL", "vendor": "Southern", "par": 8, "rop": 6}, {"cat": "Wine", "item": "Carmel Road Chardonnay", "size": "750mL", "vendor": "Southern", "par": 8, "rop": 7}, {"cat": "Wine", "item": "Benvolio Friuli Grave Pinot Grigio", "size": "750mL", "vendor": "Southern", "par": 9, "rop": 8}, {"cat": "Wine", "item": "Joel Gott Palisades Ca Red", "size": "750mL", "vendor": "Southern", "par": 7, "rop": 6}, {"cat": "Wine", "item": "Campo Viejo Cava Brut Rsv", "size": "750mL", "vendor": "Southern", "par": 10, "rop": 8}, {"cat": "Wine", "item": "Bonanza Cabernet Sauvignon", "size": "750mL", "vendor": "Southern", "par": 5, "rop": 5}, {"cat": "Wine", "item": "Benvolio Pinot Grigio", "size": "750mL", "vendor": "Southern", "par": 8, "rop": 7}, {"cat": "Wine", "item": "Mionetto Prestige Prosecco Brut", "size": "375mL", "vendor": "Southern", "par": 8, "rop": 6}, {"cat": "Wine", "item": "Josh Cellars Cabernet Sauvignon", "size": "375mL", "vendor": "Southern", "par": 9, "rop": 8}, {"cat": "Wine", "item": "Haras Pirque Chardonnay 24", "size": "750mL", "vendor": "Southern", "par": 5, "rop": 4}, {"cat": "Wine", "item": "Mionetto Prestige Pros Rose Ex 24", "size": "750mL", "vendor": "Southern", "par": 8, "rop": 7}, {"cat": "Wine", "item": "Josh Cellars Chardonnay", "size": "375mL", "vendor": "Southern", "par": 9, "rop": 8}, {"cat": "Wine", "item": "William Hill Winery Cabernet Sauvignon Central Coast", "size": "750mL", "vendor": "Mavrick", "par": 4, "rop": 3}, {"cat": "Wine", "item": "Hampton Water Rose 25", "size": "750mL", "vendor": "Southern", "par": 3, "rop": 3}, {"cat": "Wine", "item": "Decoy Napa Valley Merlot", "size": "750mL", "vendor": "Breakthru", "par": 3, "rop": 3}, {"cat": "Wine", "item": "Mionetto Prosecco Brut Gold", "size": "750mL", "vendor": "Southern", "par": 6, "rop": 5}, {"cat": "Wine", "item": "Bonanza Cab Sauv Lot 9 Calif(Sc)", "size": "1.5L", "vendor": "Southern", "par": 1, "rop": 1}, {"cat": "Wine", "item": "Hampton Water Rose 24", "size": "1.5L", "vendor": "Southern", "par": 1, "rop": 1}, {"cat": "Wine", "item": "La Marca Prosecco", "size": "750mL", "vendor": "Johnson Brothers", "par": 1, "rop": 1}, {"cat": "Wine", "item": "Laroche La Chevaliere Pinot Noir", "size": "750mL", "vendor": "N/A", "par": 1, "rop": 1}, {"cat": "Wine", "item": "Veuve Clicquot Yellow Label Brut", "size": "750mL", "vendor": "Southern", "par": 1, "rop": 1}, {"cat": "Wine", "item": "Harken Chardonnay", "size": "750mL", "vendor": "N/A", "par": 1, "rop": 1}, {"cat": "Wine", "item": "Borghi Ad Est Pinot Grigio", "size": "750mL", "vendor": "N/A", "par": 1, "rop": 1}, {"cat": "Wine", "item": "M Torres Andica Carmenere", "size": "750mL", "vendor": "N/A", "par": 1, "rop": 1}, {"cat": "Wine", "item": "Sequoia Grove Cabernet Sauvignon", "size": "750mL", "vendor": "RNDC", "par": 2, "rop": 2}, {"cat": "Wine", "item": "Matua Valley Sauvignon Blanc", "size": "750mL", "vendor": "N/A", "par": 1, "rop": 1}, {"cat": "Wine", "item": "Altano Douro", "size": "750mL", "vendor": "N/A", "par": 1, "rop": 1}, {"cat": "Wine", "item": "Canyon Road Moscato", "size": "750mL", "vendor": "Johnson Brothers", "par": 1, "rop": 1}, {"cat": "Beer/Keg", "item": "Modelo Especial Keg", "size": "7.75gal", "vendor": "Greatbay", "par": 1, "rop": 1}, {"cat": "Beer/Keg", "item": "Modelo Especial Bbl", "size": "?", "vendor": "Greatbay", "par": 1, "rop": 1}, {"cat": "Beer/Keg", "item": "Sam Adams Summer Ale K", "size": "?", "vendor": "JJ Taylor", "par": 2, "rop": 2}, {"cat": "Beer/Keg", "item": "Stella Artois Bbl", "size": "5.1gal", "vendor": "Greatbay", "par": 1, "rop": 1}, {"cat": "Beer/Keg", "item": "Sam Adams Cold Snap Ssl K", "size": "?", "vendor": "JJ Taylor", "par": 1, "rop": 1}, {"cat": "Beer/Keg", "item": "Funky Buddha Hop Gun Ipa Bbl", "size": "?", "vendor": "Greatbay", "par": 1, "rop": 1}, {"cat": "Beer/RTD", "item": "Modelo Especial", "size": "12oz", "vendor": "Greatbay", "par": 75, "rop": 62}, {"cat": "Beer/RTD", "item": "Michelob Ultra", "size": "12oz", "vendor": "Greatbay", "par": 82, "rop": 68}, {"cat": "Beer/RTD", "item": "Stella Artois", "size": "11.2oz", "vendor": "Greatbay", "par": 64, "rop": 54}, {"cat": "Beer/RTD", "item": "Corona Extra", "size": "12oz", "vendor": "Greatbay", "par": 57, "rop": 48}, {"cat": "Beer/RTD", "item": "Miller Lite", "size": "12oz", "vendor": "JJ Taylor", "par": 128, "rop": 107}, {"cat": "Beer/RTD", "item": "Sierra Nevada Hazy Little Thing", "size": "12oz", "vendor": "JJ Taylor", "par": 77, "rop": 64}, {"cat": "Beer/RTD", "item": "Coors Light", "size": "12oz", "vendor": "JJ Taylor", "par": 92, "rop": 77}, {"cat": "Beer/RTD", "item": "Yuengling Traditional Lager", "size": "12oz", "vendor": "JJ Taylor", "par": 82, "rop": 69}, {"cat": "Beer/RTD", "item": "Corona Light", "size": "12oz", "vendor": "Greatbay", "par": 16, "rop": 14}, {"cat": "Beer/RTD", "item": "Bud Light", "size": "12oz", "vendor": "Greatbay", "par": 18, "rop": 15}, {"cat": "Beer/RTD", "item": "New Belgium Fat Tire Amber Ale", "size": "12oz", "vendor": "JJ Taylor", "par": 41, "rop": 35}, {"cat": "Beer/RTD", "item": "Palma B", "size": "12oz", "vendor": "JJ Taylor", "par": 13, "rop": 11}, {"cat": "Beer/RTD", "item": "3 Daughters Key Lime Cider Pack", "size": "12oz", "vendor": "Greatbay", "par": 13, "rop": 11}, {"cat": "Beer/RTD", "item": "Michelob Ultra Superior Light", "size": "12oz", "vendor": "Greatbay", "par": 15, "rop": 12}, {"cat": "Beer/RTD", "item": "Presidente", "size": "12oz", "vendor": "Greatbay", "par": 16, "rop": 14}, {"cat": "Beer/RTD", "item": "Samuel Adams Boston Lager", "size": "12oz", "vendor": "JJ Taylor", "par": 26, "rop": 22}, {"cat": "Beer/RTD", "item": "Cigar City Jai Alai Ipa", "size": "12oz", "vendor": "JJ Taylor", "par": 26, "rop": 22}, {"cat": "Beer/RTD", "item": "Athletic Upside Dawn Golden", "size": "12oz", "vendor": "JJ Taylor", "par": 26, "rop": 22}, {"cat": "Beer/RTD", "item": "Athletic Brewing Free Wave Hazy Ipa", "size": "12oz", "vendor": "JJ Taylor", "par": 26, "rop": 0}, {"cat": "Beer/RTD", "item": "Budweiser", "size": "12oz", "vendor": "Greatbay", "par": 8, "rop": 6}, {"cat": "Beer/RTD", "item": "Sierra Premium Pils .4 C", "size": "12oz", "vendor": "JJ Taylor", "par": 15, "rop": 13}, {"cat": "Beer/RTD", "item": "Sierra Nevada Little Things Hazy Ipa Variety Pack 12", "size": "12oz", "vendor": "JJ Taylor", "par": 10, "rop": 9}, {"cat": "Beer/RTD", "item": "Corona Premier", "size": "12oz", "vendor": "Greatbay", "par": 4, "rop": 3}, {"cat": "Beer/RTD", "item": "Sam Adams B", "size": "12oz", "vendor": "JJ Taylor", "par": 5, "rop": 5}, {"cat": "RTD/Seltzer", "item": "High Noon Sun Sips Pineapple VS", "size": "12oz", "vendor": "Johnson Brothers", "par": 15, "rop": 12}, {"cat": "RTD/Seltzer", "item": "High Noon Sun Sips Watermelon VS", "size": "12oz", "vendor": "Johnson Brothers", "par": 9, "rop": 8}, {"cat": "RTD/Seltzer", "item": "High Noon Sun Sips Black Cherry VS", "size": "12oz", "vendor": "Johnson Brothers", "par": 9, "rop": 8}, {"cat": "RTD/Seltzer", "item": "High Noon Sun Sips Pineapple VS", "size": "12oz", "vendor": "Johnson Brothers", "par": 9, "rop": 8}, {"cat": "RTD/Seltzer", "item": "High Noon Sun Sips Black Cherry VS", "size": "12oz", "vendor": "Johnson Brothers", "par": 8, "rop": 6}, {"cat": "RTD/Seltzer", "item": "High Noon Sun Sips Watermelon VS", "size": "12oz", "vendor": "Johnson Brothers", "par": 8, "rop": 6}, {"cat": "Water", "item": "Icelandic 24 Pack", "size": "16.9oz", "vendor": "Greatbay", "par": 337, "rop": 281}, {"cat": "Energy", "item": "Red Bull Wt Peach Edition 24Pk", "size": 0, "vendor": "Breakthru", "par": 16, "rop": 14}, {"cat": "Energy", "item": "Red Bull", "size": "8.4oz", "vendor": "Breakthru", "par": 16, "rop": 14}, {"cat": "Energy", "item": "Red Bull Sugar Free", "size": "8.4oz", "vendor": "Breakthru", "par": 11, "rop": 9}, {"cat": "Energy", "item": "Red Bull Yellow Edition", "size": "8.4oz", "vendor": "Breakthru", "par": 4, "rop": 3}, {"cat": "Mixer/Garnish", "item": "Filthy Agave Nectar", "size": "32oz", "vendor": "Southern", "par": 3, "rop": 3}, {"cat": "Mixer/Garnish", "item": "Fever Tree Club Soda", "size": "6.76oz", "vendor": "Southern", "par": 31, "rop": 26}, {"cat": "Mixer/Garnish", "item": "Filthy Blue Cheese Stuffed Olive", "size": "64oz", "vendor": "Southern", "par": 1, "rop": 1}, {"cat": "Mixer/Garnish", "item": "Filthy Olive Brine", "size": "8oz", "vendor": "Southern", "par": 8, "rop": 6}, {"cat": "Mixer/Garnish", "item": "Filthy Pitted Queen Olives", "size": "64oz", "vendor": "Southern", "par": 2, "rop": 2}, {"cat": "Mixer/Garnish", "item": "Filthy Black Cherry", "size": "45oz", "vendor": "Southern", "par": 1, "rop": 1}, {"cat": "Mixer/Garnish", "item": "Filthy Agave Nectar Pouch 8P", "size": "?", "vendor": "Southern", "par": 2, "rop": 2}, {"cat": "Mixer/Garnish", "item": "Filthy Bloody Mary Mix", "size": "32oz", "vendor": "Southern", "par": 3, "rop": 3}, {"cat": "Mixer/Garnish", "item": "Fee Brothers Fee Foam 12Pk", "size": "?", "vendor": "RNDC", "par": 3, "rop": 3}, {"cat": "Mixer/Garnish", "item": "Fever Tree Mediterranean Tonic Water", "size": "6.76oz", "vendor": "JJ Taylor", "par": 16, "rop": 14}, {"cat": "Mixer/Garnish", "item": "Filthy Cherry", "size": "64oz", "vendor": "Southern", "par": 1, "rop": 1}, {"cat": "Mixer/Garnish", "item": "Real Syrup Coco Cream Of Coconut", "size": "16.9oz", "vendor": "Breakthru", "par": 2, "rop": 2}, {"cat": "Mixer/Garnish", "item": "Fever Tree Sparkling Pink Grapefruit", "size": "6.76oz", "vendor": "JJ Taylor", "par": 5, "rop": 5}, {"cat": "Mixer/Garnish", "item": "Fever Tree Blood Orange Ginger Beer", "size": "6.76oz", "vendor": "JJ Taylor", "par": 5, "rop": 5}, {"cat": "Tequila/Mezcal", "item": "Siete Leguas Teq Bl", "size": "1L", "vendor": "Breakthru", "par": 1, "rop": 1}, {"cat": "Liqueur/Vermouth/Bitters", "item": "Clement Bana Canne 6/ 25%", "size": "375mL", "vendor": "Mavrick", "par": 1, "rop": 1}];
+const list=document.getElementById('list');
+const state={};
+// build grouped
+const groups={};const order=[];
+ITEMS.forEach((it,idx)=>{it._id=idx;if(!groups[it.cat]){groups[it.cat]=[];order.push(it.cat);}groups[it.cat].push(it);});
+order.forEach(cat=>{
+  const sec=document.createElement('div');sec.className='cat';sec.dataset.cat=cat;
+  sec.innerHTML='<h2>'+cat+'</h2>';
+  groups[cat].forEach(it=>{
+    const row=document.createElement('div');row.className='row';row.dataset.id=it._id;
+    row.dataset.search=(it.item+' '+(it.vendor||'')).toLowerCase();
+    row.innerHTML=
+      '<div class="cb">✓</div>'+
+      '<div class="info"><div class="name">'+it.item+'</div>'+
+      '<div class="meta"><b>'+(it.size||'')+'</b> &nbsp;·&nbsp; '+(it.vendor||'—')+' &nbsp;·&nbsp; PAR '+it.par+'</div></div>'+
+      '<div class="qtywrap"><input class="qty" type="number" min="0" inputmode="numeric" value="'+it.par+'"><span class="qlbl">qty</span></div>';
+    sec.appendChild(row);
+  });
+  list.appendChild(sec);
+});
+
+function toggle(row,force){
+  const id=row.dataset.id;
+  const on=force!==undefined?force:!row.classList.contains('on');
+  row.classList.toggle('on',on);
+  state[id]=on;
+  updateCount();
+}
+list.addEventListener('click',e=>{
+  const row=e.target.closest('.row');if(!row)return;
+  if(e.target.classList.contains('qty'))return;
+  toggle(row);
+});
+list.addEventListener('input',e=>{if(e.target.classList.contains('qty')){const row=e.target.closest('.row');if(!row.classList.contains('on'))toggle(row,true);}});
+
+function updateCount(){
+  const n=Object.values(state).filter(Boolean).length;
+  document.getElementById('count').textContent=n+(n===1?' item':' items');
+}
+// search
+document.getElementById('search').addEventListener('input',e=>{
+  const q=e.target.value.toLowerCase().trim();
+  document.querySelectorAll('.row').forEach(r=>{r.classList.toggle('hidden',q&&!r.dataset.search.includes(q));});
+  document.querySelectorAll('.cat').forEach(c=>{const any=[...c.querySelectorAll('.row')].some(r=>!r.classList.contains('hidden'));c.classList.toggle('hidden',!any);});
+});
+
+function buildSummary(){
+  const today=new Date().toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric',year:'numeric'});
+  let lines=['CANE & BARREL — WEEKLY BAR ORDER','Date: '+today,''];
+  let total=0;
+  order.forEach(cat=>{
+    const picks=groups[cat].filter(it=>state[it._id]);
+    if(!picks.length)return;
+    lines.push(cat.toUpperCase());
+    picks.forEach(it=>{
+      const row=document.querySelector('.row[data-id="'+it._id+'"]');
+      const q=row.querySelector('.qty').value||it.par;
+      total++;
+      lines.push('  • '+it.item+' ('+(it.size||'')+') — '+q+'  ['+(it.vendor||'')+']');
+    });
+    lines.push('');
+  });
+  if(total===0)return null;
+  lines.splice(3,0,'Total items: '+total,'');
+  return lines.join('\n');
+}
+
+function showToast(){const t=document.getElementById('toast');t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1800);}
+async function copyText(txt){
+  try{await navigator.clipboard.writeText(txt);showToast();}
+  catch(e){const ta=document.getElementById('out');ta.select();document.execCommand('copy');showToast();}
+}
+const dlg=document.getElementById('dlg');
+document.getElementById('copyBtn').addEventListener('click',()=>{
+  const s=buildSummary();
+  if(!s){alert('Nothing checked yet. Tap items that are running low first.');return;}
+  document.getElementById('out').value=s;
+  copyText(s);
+  dlg.showModal();
+});
+document.getElementById('dlgCopy').addEventListener('click',()=>copyText(document.getElementById('out').value));
+document.getElementById('dlgClose').addEventListener('click',()=>dlg.close());
+document.getElementById('dlgX').addEventListener('click',()=>dlg.close());
+document.getElementById('clearBtn').addEventListener('click',()=>{
+  if(!confirm('Clear all checked items?'))return;
+  document.querySelectorAll('.row.on').forEach(r=>toggle(r,false));
+});
+updateCount();
+</script>
 </body>
 </html>
